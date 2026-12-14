@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="从自选字库随机抽取四个雷霆怪词，附带一本正经的虚构释义。">
+<title>雷霆词语生成器</title>
+<link rel="icon" href="@cloud@">
+<style>
+/* Hallmark · shape: app screen · genre: playful · theme: custom · posture: committed · idea: "像素雷云劈出四个怪词" · vibe: "pixel storm arcade sky"
+ * nav: local tools · signature: lightning word roll · states: sample, roll, copy, explain, edit, restore
+ * axes: light/pixel/warm · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: R, kept sparks outside the reading area */
+:root{
+ --ink:#24204d;--dark:#19173d;--mid:#494781;--muted:#555985;--ice:#e5edff;--rule:#d1d9f5;--white:#fefeff;--paper:#fafbff;--lilac:#c4c3ff;--sky:#adceff;--shade:#8988d9;--blue:#5346c7;--gold:#ffda36;--edge:#ffab24;--lit:#ffeb75;--veil:#24204d94;--focus:#7e2dba;--danger:#ae1e42;--selection:#ffe990;
+ --font:"PingFang SC","Microsoft YaHei",sans-serif;--code:"SFMono-Regular",Consolas,monospace;
+ --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-7:28px;--space-8:32px;--space-9:36px;--space-10:40px;
+ --pad:var(--space-8);--outline:4px;--row:78px
+}
+*{box-sizing:border-box}html,body{overflow-x:clip;margin:0}body{background:var(--sky);font:16px/1.45 var(--font);color:var(--ink);min-height:100svh;display:grid;place-items:center;padding:var(--space-6) var(--space-4);-webkit-tap-highlight-color:transparent}
+#sky{position:fixed;inset:0;z-index:-1;background:center/100% 100% url("@sky@");background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
+img{image-rendering:pixelated;display:block}
+::selection{background:var(--selection);color:var(--dark)}
+main{width:min(100%,650px);min-width:0}
+h1{display:flex;align-items:center;justify-content:center;gap:2%;margin:0 auto var(--space-6);min-width:0;overflow-wrap:break-word;text-wrap:balance}
+h1 img:first-child{width:20%}h1 img:last-child{width:76%;transform:translateY(5%)}
+button,input,textarea{font:inherit;color:inherit}button{display:inline-flex;justify-content:center;align-items:center;gap:var(--space-2);font-weight:650;white-space:nowrap;background:none;cursor:pointer;padding:0 var(--space-2);border:0;min-height:44px;touch-action:manipulation;transition:background-color .12s,transform .12s,color .12s}
+button:hover{background:var(--ice)}button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button:disabled{opacity:.55;cursor:not-allowed}
+svg{width:1.35em;height:1.35em;fill:currentColor;flex-shrink:0;vertical-align:middle}
+.panel,dialog{border:var(--outline) solid var(--ink);background:var(--white);border-radius:14px;box-shadow:0 6px var(--shade),0 10px var(--ink),0 15px 0 var(--veil);color:var(--ink)}
+.panel{position:relative}
+header{background:var(--ice);border-radius:10px 10px 0 0;border-bottom:3px solid var(--ink);display:flex;align-items:center;justify-content:space-between;min-height:60px;padding:0 var(--pad)}
+h2{display:flex;align-items:center;gap:var(--space-3);font-size:19px;margin:0;font-weight:800}
+header button{margin-right:calc(-1 * var(--space-2));font-size:16px}
+header button:hover,nav button:hover{color:var(--blue);background:var(--white)}
+ol{padding:var(--space-1) var(--pad) 0;list-style:none;margin:0}
+li{display:flex;align-items:center;gap:var(--space-5);min-height:var(--row);position:relative}
+li+li{border-top:2px dashed var(--rule)}
+li b{font-size:29px;color:var(--dark);font-weight:750;-webkit-text-stroke:.55px;overflow-wrap:anywhere}
+.num{width:31px;height:26px;color:var(--blue);flex-shrink:0}
+code{font:600 15px var(--code);margin-left:auto;color:var(--muted);white-space:nowrap}
+li button{color:var(--mid);min-width:44px;margin-right:calc(-1 * var(--space-2));border-radius:5px}
+.actions{display:flex;gap:var(--space-4);padding:var(--space-4) var(--pad) var(--space-8)}
+.key{min-height:58px;padding:var(--space-2) var(--space-4);border:3px solid var(--ink);border-radius:8px;box-shadow:0 4px var(--ink),inset 0 -5px var(--lilac);font-size:20px;font-weight:800;background:var(--paper);flex:1}
+.key.primary{flex:1.55;background:var(--gold);box-shadow:0 4px var(--ink),inset 0 -5px var(--edge),inset 0 3px var(--lit)}
+.key.primary:hover{background:var(--lit)}.key:hover{background:var(--ice)}.key:active{transform:translateY(4px);box-shadow:none}
+nav{margin:var(--space-7) auto 0;display:flex;justify-content:center;align-items:center;gap:var(--space-6)}
+nav button{border-radius:6px;font-size:16px}
+nav i{height:16px;width:2px;background:var(--shade)}
+dialog{padding:0;width:min(calc(100% - 32px),540px);max-height:84svh;overscroll-behavior:contain}
+dialog::backdrop{background:var(--veil)}
+dialog header{position:sticky;top:0;z-index:1}dialog header button{min-width:44px}
+dialog section{padding:var(--space-5) var(--pad) var(--space-7)}
+dialog .key{font-size:17px;min-height:48px}
+dialog .actions{padding:var(--space-4) 0 0}
+p{margin:0 0 var(--space-3);line-height:1.65}
+label{display:block;font-weight:bold;margin:var(--space-4) 0 var(--space-2)}
+textarea{width:100%;display:block;resize:vertical;padding:var(--space-3);line-height:1.6;min-height:90px;border:2px solid var(--mid);border-radius:6px;background:var(--paper);caret-color:var(--blue)}
+.hint,time{font-size:14px;color:var(--muted)}
+#error{color:var(--danger)}
+.entry{padding:var(--space-3) 0;border-bottom:2px dashed var(--rule)}
+.entry:last-child{border:0;padding-bottom:0}
+.entry b{display:block;font-size:19px;margin-bottom:var(--space-1);overflow-wrap:anywhere}
+.entry p{margin:0}
+.history{display:block;text-align:left;white-space:normal;width:100%;line-height:1.7;overflow-wrap:anywhere}
+.history time{display:block;font-weight:500}
+#notice{position:fixed;bottom:6%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:var(--space-2) var(--space-5);border-radius:6px;white-space:nowrap;pointer-events:none}
+#notice:empty{display:none}
+#sky svg{position:absolute;transform:translate(-50%,-50%);height:auto}
+.roll b{animation:roll .34s steps(6,end) both;animation-delay:calc(55ms * var(--n))}
+.roll .panel{animation:bump .28s steps(5)}
+.roll h1 img:first-child{animation:zap .42s steps(6)}
+@keyframes roll{0%{opacity:.1;transform:translateY(-8px)}50%{color:var(--blue);transform:translateY(3px)}100%{opacity:1}}
+@keyframes zap{35%{transform:scale(1.2) rotate(-12deg)}70%{transform:rotate(7deg)}}
+@keyframes bump{25%{transform:translate(-4px,3px)}60%{transform:translate(3px,-2px)}}
+@media(max-width:700px){
+ :root{--pad:var(--space-5);--row:70px;--outline:3px}
+ body{padding:var(--space-5) var(--space-4)}
+ #sky{background-image:url("@mobile@");background-size:100% 100%}
+ #sky svg:nth-child(n+10){display:none}
+ h1{margin-bottom:var(--space-5)}
+ li{gap:var(--space-3)}li b{font-size:23px}code{font-size:13px}
+ .num{width:24px}
+ .key{font-size:18px;min-height:54px;padding:var(--space-2)}
+ .actions{gap:var(--space-3);padding-bottom:var(--space-6)}
+ nav{gap:var(--space-2)}nav button{font-size:15px}
+}
+@media(max-width:490px){
+ :root{--pad:var(--space-4);--row:72px}
+ h1{width:102%;margin-left:-1%}h1 img:first-child{width:21%}
+ header{min-height:52px}h2{font-size:17px;gap:var(--space-2)}
+ header button{font-size:14px}
+ li{display:grid;grid-template-columns:26px minmax(0,1fr) 36px;gap:0 var(--space-3);grid-template-rows:1fr auto auto 1fr}
+ .num{grid-area:1/1/5/2;width:23px}
+ li b{grid-area:2/2;line-height:1.4;font-size:22px}
+ code{grid-area:3/2;margin:0;font-size:13px;line-height:1.5}
+ li button{grid-area:1/3/5/4}
+ .key{font-size:17px;gap:var(--space-1)}
+ .key.primary{flex:1.25}
+ nav{gap:var(--space-1);justify-content:space-evenly}
+ nav button{gap:var(--space-1);font-size:14px;padding:0 var(--space-1)}
+ .actions{padding-top:var(--space-3)}
+}
+@media(max-width:370px){
+ :root{--pad:var(--space-3);--row:65px}
+ li b{font-size:19px}li{column-gap:var(--space-2)}.key{font-size:15px}nav button{font-size:13px}
+ body{padding:var(--space-4) var(--space-3)}
+}
+@media(max-height:710px){h1{max-width:470px;margin-bottom:var(--space-3)}:root{--row:62px}nav{margin-top:var(--space-5)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+<div id="sky" aria-hidden="true"></div>
+<main>
+<h1><img src="@cloud@" alt=""><img src="@title@" alt="雷霆词语生成器"></h1>
+<div class="panel">
+<header><h2><span data-i="dice"></span>生成结果</h2><button id="all"><span data-i="copy"></span>复制全部</button></header>
+<ol aria-live="polite" aria-atomic="true">
+<li><span class="num">01</span><b>霆尿</b><code>AB</code></li>
+<li><span class="num">02</span><b>鬼蒸咪</b><code>ABC</code></li>
+<li><span class="num">03</span><b>痞绷球球蛋</b><code>ABCCD</code></li>
+<li><span class="num">04</span><b>阴尿是个啥飞麻</b><code>AB是个啥CD</code></li>
+</ol>
+<div class="actions"><button id="go" class="key primary"><span data-i="bolt"></span>再来一组</button><button id="why" class="key"><span data-i="book"></span>认真解释</button></div>
+</div>
+<nav aria-label="词语工具"><button id="edit"><span data-i="edit"></span>编辑字库</button><i></i><button id="history"><span data-i="clock"></span>历史记录</button><i></i><button id="sound"></button></nav>
+<noscript>请开启 JavaScript 以随机生成词语。</noscript>
+</main>
+<dialog aria-labelledby="heading"><header><h2 id="heading"></h2><button id="close" aria-label="关闭"><span data-i="close"></span></button></header><section></section></dialog>
+<div id="notice" role="status"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const paths={
+ copy:'M5 1h10v11h-2V3H5z M1 5h10v10H1zM3 7v6h6V7z',
+ dice:'M3 1h10v1h2v12h-2v1H3v-1H1V2h2z M3 3v10h10V3z M4 4h2v2H4z M10 4h2v2h-2z M7 7h2v2H7z M4 10h2v2H4z M10 10h2v2h-2z',
+ book:'M0 2h6v1h4V2h6v12h-6v1H6v-1H0z M2 4v8h4v1h1V5H5V4zM14 4h-3v1H9v8h1v-1h4z',
+ bolt:'M8 0h6l-4 6h5L4 16l2-7H1z',
+ edit:'M1 1h11v2H3v10h10V9h2v6H1z M5 11V8l7-7 3 3-7 7z',
+ clock:'M5 1h6v1h2v2h2v8h-2v2h-2v1H5v-1H3v-2H1V4h2V2h2zM5 3v1H4v1H3v6h1v1h1v1h6v-1h1v-1h1V5h-1V4h-1V3z M7 4h2v4h2v2H7z',
+ on:'M0 6h3l5-4v12l-5-4H0z M10 5h2v6h-2zM13 3h2v10h-2z',
+ off:'M0 6h3l5-4v12l-5-4H0z M10 6l1-1 2 2 2-2 1 1-2 2 2 2-1 1-2-2-2 2-1-1 2-2z',
+ close:'M2 4l2-2 4 4 4-4 2 2-4 4 4 4-2 2-4-4-4 4-2-2 4-4z'
+};
+const icon=n=>'<svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="'+paths[n]+'"/></svg>';
+$$('[data-i]').forEach(e=>e.outerHTML=icon(e.dataset.i));
+const digits=['01110110111001110011100111101101110','00100011000010000100001000010011111','11110000110001100110110001100011111','11110000110001101110000110001111110','00011001110101110011111110001100011'];
+$$('li').forEach((li,i)=>{
+ let p='';[0,i+1].forEach((v,j)=>Array.from(digits[v]).forEach((f,k)=>{if(+f)p+='M'+(j*6+k%5)+' '+Math.floor(k/5)+'h1v1h-1z'}));
+ li.firstChild.innerHTML='<svg aria-hidden="true" viewBox="0 0 11 7" class="num"><path d="'+p+'"/></svg>';
+ li.style.setProperty('--n',i);
+ let b=document.createElement('button');b.innerHTML=icon('copy');b.onclick=()=>copy(words[i]);li.append(b)
+});
+[[12,12,22],[86,10,17],[73,93,21],[18,90,16],[3,30,22],[96,70,18],[30,6,12],[63,5,13],[6,73,14],[19,33,34],[82,29,44],[12,52,56],[87,57,25],[25,76,18],[76,69,34],[93,39,16],[22,19,17],[73,18,16],[9,38,13],[79,46,17]].forEach(([x,y,s],i)=>{
+ const bolt=i===10||i===11, yellow=bolt||i%3===0;
+ $('#sky').insertAdjacentHTML('beforeend','<svg viewBox="-2 -2 20 20" style="left:'+x+'%;top:'+y+'%;width:'+s+'px"><path stroke="'+(yellow?'var(--ink)':'none')+'" stroke-width="1.5" fill="'+(yellow?'var(--gold)':'var(--white)')+'" d="'+(bolt?paths.bolt:'M7 0h2v4h2v2h2v1h3v2h-4v2h-2v2H9v3H7v-4H5v-2H3V9H0V7h4V5h2V3h1z')+'"/></svg>')
+});
+</script>
+<script>
+const defaults={pool:'雷霆痞绷乐咪塞蛋猪炸阴爆刚球大骚裂爽狂蒸尿猖闹麻鬼飞嫩',fav:'猪咪 阴间 骚刚 雷霆 老弟 闹麻'};
+const example=$$('li b').map(e=>e.textContent);
+const modal=$('dialog'),body=$('dialog section'),key='thunder.words.v1';
+let config={...defaults,mute:false,log:[]},words=[...example],timer,ctx;
+try{const c=JSON.parse(localStorage.getItem(key));if(c&&Array.isArray(c.log)&&typeof c.pool==='string'&&typeof c.fav==='string')Object.assign(config,c)}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(config))}catch{notify('浏览器限制存储，仅本次打开有效')}}
+function notify(m){clearTimeout(timer);$('#notice').textContent=m;timer=setTimeout(()=>$('#notice').textContent='',1650)}
+function audio(mode){
+ if(config.mute)return;
+ try{
+ ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+ const t=ctx.currentTime, bus=ctx.createGain();bus.gain.value=.26;bus.connect(ctx.destination);
+ function note(a,b,d,v,delay=0,type='sine'){
+  let o=ctx.createOscillator(),g=ctx.createGain(),s=t+delay;
+  o.type=type;o.frequency.setValueAtTime(a,s);o.frequency.exponentialRampToValueAtTime(b,s+d);
+  g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.0001,s+d);
+  o.connect(g).connect(bus);o.start(s);o.stop(s+d)
+ }
+ if(mode==='boom'){
+  note(340,46,.43,1,0,'triangle');note(120,35,.67,.86);
+  [405,505,690,940].forEach((v,i)=>note(v,v*1.18,.16,.3,.07+i*.055,'square'));
+  let n=ctx.createBufferSource(),buf=ctx.createBuffer(1,ctx.sampleRate*.34,ctx.sampleRate),data=buf.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=(Math.random()-.5)*Math.exp(-i/data.length*6);
+  n.buffer=buf;n.connect(bus);n.start(t);
+ }else if(mode==='why'){note(220,980,.25,.65);note(790,220,.45,.65,.14)}
+ else{note(640,800,.16,.4);note(1040,1090,.24,.35,.08)}
+
+ }catch{}
+}
+function sound(){let b=$('#sound');b.innerHTML=icon(config.mute?'off':'on')+(config.mute?'音效关':'音效开');b.setAttribute('aria-pressed',!config.mute)}
+sound();$('#sound').onclick=()=>{config.mute=!config.mute;sound();save();if(config.mute&&ctx)ctx.suspend();else audio('tick')};
+async function copy(str){
+ try{if(window.ThunderApp)ThunderApp.copy(str);else await navigator.clipboard.writeText(str)}catch{
+  const el=document.createElement('textarea');el.value=str;document.body.append(el);el.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch{}el.remove();
+  if(!ok){show('手动复制');let a=document.createElement('textarea');a.readOnly=true;a.value=str;body.append(a);a.select();return}
+ }
+ audio('tick');notify(str.includes('\n')?'已复制全部 4 个词':'已复制「'+str+'」')
+}
+$('#all').onclick=()=>copy(words.join('\n'));
+function paint(anim=false){
+ $$('li b').forEach((e,i)=>{e.textContent=words[i];e.parentNode.lastChild.setAttribute('aria-label','复制'+words[i])});
+ if(anim){const m=$('main');m.classList.remove('roll');void m.offsetWidth;m.classList.add('roll');audio('boom')}
+}
+function remember(){
+ config.log=[{when:Date.now(),data:[...words]},...config.log.filter(e=>e.data.join()!==words.join())].slice(0,30);save()
+}
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function generate(){
+ const fav=config.fav.split(/\s+/).filter(Boolean);
+ function draw(n){
+  const pool=Array.from(config.pool),a=[];
+  if(fav.length&&Math.random()<.36)a.push(...Array.from(pick(fav)));
+  for(let c of a){let idx=pool.indexOf(c);if(idx>=0)pool.splice(idx,1)}
+  while(a.length<n)a.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  return a
+ }
+ const creators=[()=>draw(2).join(''),()=>draw(3).join(''),()=>{let [a,b,c,d]=draw(4);return a+b+c+c+d},()=>{let [a,b,c,d]=draw(4);return a+b+'是个啥'+c+d}];
+ words=creators.map((fn,i)=>{let w=fn();for(let j=0;j<6&&w===words[i];j++)w=fn();return w});
+ remember();paint(true)
+}
+if(config.log.length)words=[...config.log[0].data];else remember();paint();
+$('#go').onclick=generate;
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!modal.open&&!e.repeat&&!e.target.closest('button,textarea,input')){e.preventDefault();generate()}});
+function show(heading){
+ $('#heading').textContent=heading;body.replaceChildren();if(!modal.open)modal.showModal();modal.scrollTop=0
+}
+$('#close').onclick=()=>modal.close();
+modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
+const sampleDefs=[
+ '雷声落下前，突然意识到自己还在阳台晾被子时，产生的一阵紧迫感。',
+ '深夜厨房冒出热气，却只听见一声猫叫。多见于猫偷开电饭锅之后。',
+ '形容一个人憋笑憋到两腮鼓起，像在嘴里各藏了一颗乒乓球。',
+ '半夜被风吹开厕所门时，对着空无一人的走廊发出的哲学追问。'
+];
+function define(w,i){
+ if(w===example[i])return sampleDefs[i];
+ const a=Array.from(w),word=a.slice(0,2).join(''),tail=a.slice(-2).join('');
+ const custom={'猪咪':'凌晨三点把你踩醒，确认你还活着，然后自己接着睡的猫。','雷霆':'指闹钟响了八遍都没醒，老板发来一个问号，突然坐直的瞬间。','阴间':'特指周一早上，被窝外面那片温度过低的区域。','闹麻':'群里吵了两百条，点开一看，全是同一个人发的表情包。'};
+ if(!i&&custom[w])return custom[w];
+ const set=[
+ ['“'+a[0]+'”是嘴上说的没事，“'+a[1]+'”是回家后连夜写的八百字小作文。','指把“'+a[0]+'”错发到工作群，为显得从容，又补发一个“'+a[1]+'”的行为。','一种短暂的失语。脑子里已经演完了整场辩论，开口只剩“'+w+'”。'],
+ ['“'+word+'”是猫的本名。“'+a[2]+'”是它听见零食袋响，百米冲刺时发出的尾音。','一种地方小吃。点单时要连喊三遍“'+w+'”，老板才相信你真的要吃。','打喷嚏时突然想起要装斯文，把最后一声硬生生收成“'+a[2]+'”。'],
+ ['“'+a[2]+a[2]+'”表示连续两次。通常指说完“'+word+'”后，连续撞了两次同一扇玻璃门的人。','由“'+word+'”演变而来。中间的“'+a[2]+'”念两遍，专门模仿电梯超载时的两声警报。','一种稀有鸟类。每到周一清晨便高喊“'+a[2]+a[2]+'”，随后请假回巢。'],
+ ['听见室友在梦里反复嘀咕“'+word+'”，第二天假装替朋友打听时的常用句式。','在“'+word+'”和“'+tail+'”之间犹豫太久，直到食堂阿姨把两个菜都扣在了饭上。','课堂上没听清“'+word+'”的定义，又得假装听懂了“'+tail+'”时，向同桌发出的求救。']
+ ];
+ return set[i][a.reduce((s,c)=>s*7+c.codePointAt(0),0)%3]
+}
+$('#why').onclick=()=>{
+ show('认真解释');audio('why');body.innerHTML='<p class="hint">以下释义纯属虚构，请勿写进试卷。</p>';
+ words.forEach((w,i)=>{const e=document.createElement('div');e.className='entry';e.innerHTML='<b></b><p></p>';e.firstChild.textContent=w;e.lastChild.textContent=define(w,i);body.append(e)})
+};
+$('#history').onclick=()=>{
+ show('历史记录');body.innerHTML='<p class="hint">点选一组即可恢复，最多保留最近 30 组。</p>';
+ for(let item of config.log){
+  let e=document.createElement('button');e.className='entry history';let t=document.createElement('time');t.textContent=new Date(item.when).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  e.append(t,item.data.join('、'));e.onclick=()=>{words=[...item.data];modal.close();paint();audio('tick');notify('已恢复这组词')};body.append(e)
+ }
+};
+$('#edit').onclick=()=>{
+ show('编辑字库');body.innerHTML='<label for="pool">单字</label><textarea id="pool" rows="3" maxlength="500"></textarea><small class="hint">至少 4 个不同汉字，重复字会自动去掉。</small><label for="fav">偏爱词组（选填）</label><textarea id="fav" rows="2" maxlength="300"></textarea><small class="hint">用空格或逗号隔开双字词，有机会直接抽作 AB。只抽上面的字时请留空。</small><p id="error" role="alert"></p><div class="actions"><button class="key" id="reset">恢复默认</button><button class="key primary" id="apply">保存并生成</button></div>';
+ const fill=c=>{$('#pool').value=c.pool;$('#fav').value=c.fav;$('#error').textContent=''};
+ fill(config);$('#reset').onclick=()=>fill(defaults);
+ $('#apply').onclick=()=>{
+  const pool=Array.from(new Set($('#pool').value.match(/\p{Script=Han}/gu)||[]));
+  const fav=[...new Set($('#fav').value.split(/[\s,，、;；]+/u).filter(Boolean))];
+  if(pool.length<4){$('#error').textContent='请再加几个字，至少要有 4 个不同汉字。';return}
+  if(fav.some(s=>!/^\p{Script=Han}{2}$/u.test(s)||Array.from(s)[0]===Array.from(s)[1])){$('#error').textContent='每组需要两个不同的汉字，词组之间用空格隔开。';return}
+  config.pool=pool.join('');config.fav=fav.join(' ');modal.close();generate()
+ }
+};
+</script>
+</html>

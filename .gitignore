@@ -1,0 +1,16 @@
+.DS_Store
+.sign/
+*.jks
+*.p12
+*.keystore
+*.pem
+*.key
+*.apk
+*.idsig
+.env
+.env.*
+local.properties
+.venv/
+node_modules/
+__pycache__/
+build/
